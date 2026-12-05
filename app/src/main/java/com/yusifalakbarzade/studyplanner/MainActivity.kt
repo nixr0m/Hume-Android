@@ -67,6 +67,8 @@ class MainActivity : ComponentActivity() {
                     onDismissSettings = plannerViewModel::dismissSettingsSheet,
                     onDarkModeChange = plannerViewModel::setDarkMode,
                     onDynamicColorChange = plannerViewModel::setDynamicColor,
+                    onReminderEnabledChange = plannerViewModel::setReminderEnabled,
+                    onReminderTimeChange = plannerViewModel::setReminderTime,
                     onRequestClearCompleted = plannerViewModel::requestClearCompleted,
                     onDismissClearCompleted = plannerViewModel::dismissClearCompletedDialog,
                     onConfirmClearCompleted = plannerViewModel::clearCompletedItems

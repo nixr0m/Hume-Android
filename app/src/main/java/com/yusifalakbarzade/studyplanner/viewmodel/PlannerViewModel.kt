@@ -10,6 +10,7 @@ import com.yusifalakbarzade.studyplanner.model.CategoryFilter
 import com.yusifalakbarzade.studyplanner.model.PlannerCategory
 import com.yusifalakbarzade.studyplanner.model.PlannerItem
 import com.yusifalakbarzade.studyplanner.model.samplePlannerItems
+import com.yusifalakbarzade.studyplanner.receiver.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,6 +27,9 @@ data class PlannerUiState(
     val selectedFilter: CategoryFilter = CategoryFilter.ALL,
     val isDarkMode: Boolean? = null,
     val isDynamicColor: Boolean = true,
+    val isReminderEnabled: Boolean = false,
+    val reminderHour: Int = 20,
+    val reminderMinute: Int = 0,
     val showAddDialog: Boolean = false,
     val editingItem: PlannerItem? = null,
     val showSettingsSheet: Boolean = false,
@@ -56,6 +60,9 @@ class PlannerViewModel(application: Application) : AndroidViewModel(application)
             selectedFilter = local.selectedFilter,
             isDarkMode = settings.isDarkMode,
             isDynamicColor = settings.isDynamicColor,
+            isReminderEnabled = settings.isReminderEnabled,
+            reminderHour = settings.reminderHour,
+            reminderMinute = settings.reminderMinute,
             showAddDialog = local.showAddDialog,
             editingItem = local.editingItem,
             showSettingsSheet = local.showSettingsSheet,
@@ -71,6 +78,7 @@ class PlannerViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         seedStarterItemsIfNeeded()
+        syncReminderSchedule()
     }
 
     private fun seedStarterItemsIfNeeded() {
@@ -83,6 +91,15 @@ class PlannerViewModel(application: Application) : AndroidViewModel(application)
                     plannerDao.insertAll(starterItems)
                 }
                 settingsRepository.markStarterItemsSeeded()
+            }
+        }
+    }
+
+    private fun syncReminderSchedule() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val (isEnabled, hour, minute) = settingsRepository.getReminderSettings()
+            if (isEnabled) {
+                ReminderScheduler.scheduleDailyReminder(getApplication(), hour, minute)
             }
         }
     }
@@ -161,6 +178,30 @@ class PlannerViewModel(application: Application) : AndroidViewModel(application)
     fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepository.setDynamicColor(enabled)
+        }
+    }
+
+    fun setReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepository.setReminderEnabled(enabled)
+            val app = getApplication<Application>()
+            if (enabled) {
+                val (_, hour, minute) = settingsRepository.getReminderSettings()
+                ReminderScheduler.scheduleDailyReminder(app, hour, minute)
+            } else {
+                ReminderScheduler.cancelReminder(app)
+            }
+        }
+    }
+
+    fun setReminderTime(hour: Int, minute: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepository.setReminderTime(hour, minute)
+            val (isEnabled, _, _) = settingsRepository.getReminderSettings()
+            if (isEnabled) {
+                val app = getApplication<Application>()
+                ReminderScheduler.scheduleDailyReminder(app, hour, minute)
+            }
         }
     }
 

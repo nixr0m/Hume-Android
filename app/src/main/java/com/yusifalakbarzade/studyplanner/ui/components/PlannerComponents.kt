@@ -1,7 +1,15 @@
 package com.yusifalakbarzade.studyplanner.ui.components
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -48,7 +57,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +72,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -110,6 +122,8 @@ fun StudyPlannerScreen(
     onDismissSettings: () -> Unit,
     onDarkModeChange: (Boolean) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onReminderEnabledChange: (Boolean) -> Unit,
+    onReminderTimeChange: (hour: Int, minute: Int) -> Unit,
     onRequestClearCompleted: () -> Unit,
     onDismissClearCompleted: () -> Unit,
     onConfirmClearCompleted: () -> Unit,
@@ -230,9 +244,14 @@ fun StudyPlannerScreen(
         SettingsBottomSheet(
             isDarkMode = isDarkMode,
             isDynamicColor = uiState.isDynamicColor,
+            isReminderEnabled = uiState.isReminderEnabled,
+            reminderHour = uiState.reminderHour,
+            reminderMinute = uiState.reminderMinute,
             completedCount = progressStats.completedCount,
             onDarkModeChange = onDarkModeChange,
             onDynamicColorChange = onDynamicColorChange,
+            onReminderEnabledChange = onReminderEnabledChange,
+            onReminderTimeChange = onReminderTimeChange,
             onClearCompletedClick = onRequestClearCompleted,
             onDismiss = onDismissSettings
         )
@@ -726,19 +745,89 @@ fun PlannerItemDialog(
     )
 }
 
+private fun formatReminderTime(hour: Int, minute: Int): String {
+    val calendar = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, hour)
+        set(Calendar.MINUTE, minute)
+    }
+    return SimpleDateFormat("h:mm a", Locale.getDefault()).format(calendar.time)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReminderTimePickerDialog(
+    initialHour: Int,
+    initialMinute: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (hour: Int, minute: Int) -> Unit
+) {
+    val timePickerState = rememberTimePickerState(
+        initialHour = initialHour,
+        initialMinute = initialMinute,
+        is24Hour = false
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onConfirm(timePickerState.hour, timePickerState.minute)
+                }
+            ) {
+                Text("OK")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                TimePicker(state = timePickerState)
+            }
+        }
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsBottomSheet(
     isDarkMode: Boolean,
     isDynamicColor: Boolean,
+    isReminderEnabled: Boolean,
+    reminderHour: Int,
+    reminderMinute: Int,
     completedCount: Int,
     onDarkModeChange: (Boolean) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onReminderEnabledChange: (Boolean) -> Unit,
+    onReminderTimeChange: (hour: Int, minute: Int) -> Unit,
     onClearCompletedClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val context = LocalContext.current
+    var showTimePicker by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            onReminderEnabledChange(true)
+        } else {
+            Toast.makeText(
+                context,
+                "Notification permission is required to enable daily reminders",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -748,6 +837,7 @@ fun SettingsBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -777,6 +867,92 @@ fun SettingsBottomSheet(
                 enabled = supportsDynamicColor,
                 onCheckedChange = onDynamicColorChange
             )
+
+            HorizontalDivider()
+
+            Text(
+                text = "Daily Reminder",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                )
+            ) {
+                Column {
+                    SettingsToggleRow(
+                        iconRes = R.drawable.ic_notification,
+                        title = "Enable Daily Reminder",
+                        subtitle = if (isReminderEnabled) "Daily check-in active" else "Notifications disabled",
+                        checked = isReminderEnabled,
+                        onCheckedChange = { newChecked ->
+                            if (newChecked) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.POST_NOTIFICATIONS
+                                    ) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    onReminderEnabledChange(true)
+                                }
+                            } else {
+                                onReminderEnabledChange(false)
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { showTimePicker = true }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_time),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Reminder Time",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = formatReminderTime(reminderHour, reminderMinute),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (showTimePicker) {
+                ReminderTimePickerDialog(
+                    initialHour = reminderHour,
+                    initialMinute = reminderMinute,
+                    onDismiss = { showTimePicker = false },
+                    onConfirm = { hour, minute ->
+                        showTimePicker = false
+                        onReminderTimeChange(hour, minute)
+                    }
+                )
+            }
 
             HorizontalDivider()
 
@@ -812,13 +988,125 @@ fun SettingsBottomSheet(
             HorizontalDivider()
 
             Text(
-                text = "Hume v1.0 by Yusif Alakbarzade",
+                text = "Contact & Feedback",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                )
+            ) {
+                Column {
+                    ContactItemRow(
+                        iconRes = R.drawable.ic_github,
+                        title = "Send Feedback",
+                        subtitle = "Report bugs or suggest features on GitHub",
+                        onClick = {
+                            try {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://github.com/nixr0m/Hume-Android/issues")
+                                )
+                                context.startActivity(intent)
+                            } catch (_: Exception) {
+                                Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                    ContactItemRow(
+                        iconRes = R.drawable.ic_email,
+                        title = "Email Developer",
+                        subtitle = "yusifelekberzade09@gmail.com",
+                        onClick = {
+                            try {
+                                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                    data = Uri.parse("mailto:yusifelekberzade09@gmail.com")
+                                    putExtra(Intent.EXTRA_SUBJECT, "Hume App — Feedback")
+                                }
+                                context.startActivity(intent)
+                            } catch (_: Exception) {
+                                Toast.makeText(context, "Unable to open email client", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                    ContactItemRow(
+                        iconRes = R.drawable.ic_instagram,
+                        title = "Instagram",
+                        subtitle = "@yusf.docx",
+                        onClick = {
+                            try {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://www.instagram.com/yusf.docx/")
+                                )
+                                context.startActivity(intent)
+                            } catch (_: Exception) {
+                                Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
+                }
+            }
+
+            HorizontalDivider()
+
+            Text(
+                text = "Hume v1.1.0 by Yusif Alakbarzade",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp, bottom = 20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ContactItemRow(
+    @DrawableRes iconRes: Int,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -933,6 +1221,8 @@ private fun StudyPlannerScreenPreview() {
             onDismissSettings = {},
             onDarkModeChange = {},
             onDynamicColorChange = {},
+            onReminderEnabledChange = {},
+            onReminderTimeChange = { _, _ -> },
             onRequestClearCompleted = {},
             onDismissClearCompleted = {},
             onConfirmClearCompleted = {}
@@ -960,6 +1250,8 @@ private fun StudyPlannerScreenDarkPreview() {
             onDismissSettings = {},
             onDarkModeChange = {},
             onDynamicColorChange = {},
+            onReminderEnabledChange = {},
+            onReminderTimeChange = { _, _ -> },
             onRequestClearCompleted = {},
             onDismissClearCompleted = {},
             onConfirmClearCompleted = {}
