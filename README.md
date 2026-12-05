@@ -1,0 +1,44 @@
+<div align="center">
+
+# Hume
+
+**Clean, lightweight, open-source Study, Habit, and Mission Planner for Android**
+
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nixr0m/Hume-Android/releases)
+[![Language](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![UI](https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+
+[**Download Latest APK**](https://github.com/nixr0m/Hume-Android/releases/latest) • [**Report Bug**](https://github.com/nixr0m/Hume-Android/issues)
+
+</div>
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="assets/Screenshot_2026-12-05-13-56-41-497_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Hume Screen 1" />
+  <img src="assets/Screenshot_2026-12-05-13-56-47-516_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Hume Screen 2" />
+  <img src="assets/Screenshot_2026-12-05-13-56-51-572_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Hume Screen 3" />
+</p>
+
+---
+
+## Features
+
+- **Study Planner** — Organize subjects, study sessions, and academic goals without clutter.
+- **Habit Tracker** — Build consistent daily routines with clean visual progress tracking.
+- **Missions** — Manage dedicated tasks and long-term objectives under a unified workflow.
+- **Material You & Dark Mode** — Adaptive dynamic colors with full light and dark theme support.
+- **100% Offline & Private** — All data stays locally on your device via Room & DataStore. No accounts, no tracking, no ads.
+
+---
+
+## Installation
+
+### Via Obtainium (Recommended)
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium).
+2. Tap **Add App** and paste the repository URL:
+   ```text
+   [https://github.com/nixr0m/Hume-Android](https://github.com/nixr0m/Hume-Android)
