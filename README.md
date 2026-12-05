@@ -18,9 +18,9 @@
 ## Screenshots
 
 <p align="center">
-  <img src="assets/Screenshot_2026-12-05-13-56-41-497_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Hume Screen 1" />
-  <img src="assets/Screenshot_2026-12-05-13-56-47-516_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Hume Screen 2" />
-  <img src="assets/Screenshot_2026-12-05-13-56-51-572_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Hume Screen 3" />
+  <img src="assets/Screenshot_2026-12-05-13-56-41-497_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Study Planner" />
+  <img src="assets/Screenshot_2026-12-05-13-56-47-516_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Habit Tracker" />
+  <img src="assets/Screenshot_2026-12-05-13-56-51-572_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Missions & Settings" />
 </p>
 
 ---
@@ -30,6 +30,7 @@
 - **Study Planner** — Organize subjects, study sessions, and academic goals without clutter.
 - **Habit Tracker** — Build consistent daily routines with clean visual progress tracking.
 - **Missions** — Manage dedicated tasks and long-term objectives under a unified workflow.
+- **Offline Daily Reminders** — Customizable local notifications to keep your daily schedule on track.
 - **Material You & Dark Mode** — Adaptive dynamic colors with full light and dark theme support.
 - **100% Offline & Private** — All data stays locally on your device via Room & DataStore. No accounts, no tracking, no ads.
 
