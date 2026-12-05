@@ -43,3 +43,10 @@
 2. Tap **Add App** and paste the repository URL:
    ```text
    [https://github.com/nixr0m/Hume-Android](https://github.com/nixr0m/Hume-Android)
+
+---
+
+   ## Contact
+
+- **Instagram:** [@yusf.docx](https://www.instagram.com/yusf.docx/)
+- **Email:** [yusifelekberzade09@gmail.com](mailto:yusifelekberzade09@gmail.com)
