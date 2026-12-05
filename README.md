@@ -20,7 +20,7 @@
 <p align="center">
   <img src="assets/Screenshot_2026-12-05-13-56-41-497_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Study Planner" />
   <img src="assets/Screenshot_2026-12-05-13-56-47-516_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Habit Tracker" />
-  <img src="assets/Screenshot_2026-12-05-13-56-51-572_com.yusifalakbarzade.studyplanner.jpg" width="30%" alt="Missions & Settings" />
+  <img src="assets/11111.jpg" width="30%" alt="Missions & Settings" />
 </p>
 
 ---
