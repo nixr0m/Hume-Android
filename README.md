@@ -39,12 +39,13 @@
 ## Installation
 
 ### Via Obtainium (Recommended)
+
+[![Get it on Obtainium](https://img.shields.io/badge/Get_it_on-Obtainium-8E24AA?style=for-the-badge&logo=android&logoColor=white)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/nixr0m/Hume-Android)
+
 1. Install [Obtainium](https://github.com/ImranR98/Obtainium).
 2. Tap **Add App** and paste the repository URL:
    ```text
    [https://github.com/nixr0m/Hume-Android](https://github.com/nixr0m/Hume-Android)
-
----
 
    ## Contact
 
