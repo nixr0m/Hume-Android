@@ -1,0 +1,11 @@
+Hume is a clean, lightweight, open-source Study, Habit, and Mission Planner for Android built with Jetpack Compose.
+
+Stay focused on your daily goals, build consistent routines, and track your progress without clutter or distractions.
+
+Features:
+- Study Planner: Organize subjects, study sessions, and academic goals in one place.
+- Habit Tracker: Build consistent daily routines with clear visual progress tracking.
+- Missions: Manage dedicated tasks and long-term objectives under a unified workflow.
+- Offline Daily Reminders: Customizable local notifications to keep your daily schedule on track.
+- Material You & Dark Mode: Adaptive dynamic wallpaper colors with full light and dark theme support.
+- 100% Offline & Private: All data stays locally on your device using Room and DataStore. No accounts, no tracking, and no ads.
